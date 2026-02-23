@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pregnancy Scan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #ffe0f5, #e5f3ff);
+      --accent-blue: #4a9dff;
+      --accent-pink: #ff7cbc;
+      --accent-mint: #3fe0c5;
+      --accent-lilac: #9b7bff;
+      --accent-gold: #ffc46b;
+      --text-main: #050814;
+      --text-soft: #6e7a90;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 930px;
+      background:
+        radial-gradient(circle at top left, rgba(255, 219, 248, 0.9), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(209, 230, 255, 0.9), transparent 60%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.4));
+      border-radius: 40px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.7),
+        0 34px 70px rgba(145, 110, 205, 0.55);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 18px 20px;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-orb.o1 {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 135, 195, 0.9), transparent 60%);
+      top: -60px;
+      right: -40px;
+    }
+
+    .bg-orb.o2 {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(84, 171, 255, 0.9), transparent 60%);
+      bottom: -50px;
+      left: -40px;
+    }
+
+    .bg-orb.o3 {
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(83, 231, 197, 0.9), transparent 60%);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.6;
+    }
+
+    .canvas-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 22px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 380ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 3;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(22px) scale(0.98);
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .header {
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(130, 100, 210, 0.5);
+    }
+
+    .title span {
+      background: linear-gradient(120deg, var(--accent-blue), var(--accent-pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .intro-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+    }
+
+    .hero {
+      width: 250px;
+      height: 230px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 10% 0, rgba(255, 255, 255, 1), transparent 60%),
+        conic-gradient(from 190deg, rgba(74, 157, 255, 0.55), rgba(255, 124, 188, 0.7), rgba(63, 224, 197, 0.7), rgba(155, 123, 255, 0.7), rgba(74, 157, 255, 0.55));
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(90, 80, 180, 0.9);
+      animation: heroFloat 4s ease-in-out infinite alternate;
+    }
+
+    .hero-ring {
+      position: absolute;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 255, 255, 0.85);
+    }
+
+    .hero-ring.r1 { width: 190px; height: 190px; animation: heroSpin 22s linear infinite; }
+    .hero-ring.r2 { width: 140px; height: 140px; animation: heroSpin 18s linear infinite reverse; }
+    .hero-ring.r3 { width: 90px; height: 90px; animation: heroSpin 14s linear infinite; }
+
+    .hero-icon {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #ffe1f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #ff4f9c;
+      box-shadow:
+        0 16px 36px rgba(150, 100, 220, 0.85),
+        0 0 0 0 rgba(255, 124, 188, 0.6);
+      animation: heroHeartBeat 1.6s ease-in-out infinite;
+    }
+
+    .hero-line {
+      position: relative;
+      width: 130px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      margin-top: 16px;
+      box-shadow: 0 18px 40px rgba(110, 130, 220, 0.9);
+    }
+
+    .hero-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, var(--accent-blue-soft), var(--accent-pink-soft));
+      box-shadow: 0 0 10px rgba(255, 159, 210, 0.8);
+    }
+
+    .hero-dot.center {
+      transform: scale(1.25);
+      background: conic-gradient(from 120deg, var(--accent-blue-soft), var(--accent-pink-soft), var(--accent-mint), var(--accent-lilac), var(--accent-blue-soft));
+    }
+
+    .hero-text {
+      font-size: 14px;
+      color: var(--text-soft);
+      text-align: center;
+      max-width: 300px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 320px;
+      padding: 15px 20px;
+      border-radius: 999px;
+      border: none;
+      background:
+        linear-gradient(120deg, var(--accent-blue), var(--accent-pink), var(--accent-mint));
+      background-size: 200% 200%;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 18px 40px rgba(90, 120, 230, 0.95),
+        0 0 24px rgba(255, 159, 210, 0.8);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+      animation: buttonGradient 5s ease-in-out infinite;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow:
+        0 10px 28px rgba(90, 120, 230, 0.8),
+        0 0 16px rgba(255, 159, 210, 0.7);
+    }
+
+    .scan-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .progress-bar-block {
+      width: 100%;
+      max-width: 340px;
+      margin-top: 6px;
+    }
+
+    .progress-line-shell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-node {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #ffffff, #f1f3ff);
+      box-shadow:
+        0 10px 28px rgba(120, 140, 230, 0.95),
+        0 0 0 2px rgba(255, 255, 255, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .node-stripes {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 70%;
+    }
+
+    .node-line-vert {
+      width: 2px;
+      height: 70%;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(150, 170, 230, 0.9);
+    }
+
+    .progress-line {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(134, 184, 255, 0.3), rgba(255, 159, 210, 0.7), rgba(63, 224, 197, 0.6));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-line::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), transparent 60%);
+      transform: translateX(-100%);
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .progress-line.scanning::before {
+      opacity: 1;
+      animation: lineShimmer 1.4s linear infinite;
+    }
+
+    .runner-orb {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      margin-top: -8px;
+      border-radius: 999px;
+      background: conic-gradient(from 0deg, var(--accent-blue-soft), var(--accent-pink-soft), var(--accent-mint), var(--accent-gold), var(--accent-blue-soft));
+      box-shadow:
+        0 0 0 0 rgba(255, 159, 210, 0.85),
+        0 0 18px rgba(255, 159, 210, 0.9);
+      opacity: 0;
+      transform: translateX(0);
+      will-change: transform;
+      animation: orbTwinkle 1.4s ease-in-out infinite;
+    }
+
+    .runner-orb.active {
+      opacity: 1;
+    }
+
+    .scanner-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .scanner-touch-area {
+      width: 280px;
+      height: 280px;
+      max-width: 84vw;
+      max-height: 84vw;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 0, rgba(255, 255, 255, 1), rgba(243, 247, 255, 0.98));
+      box-shadow:
+        0 0 0 1px rgba(177, 197, 255, 0.9),
+        0 30px 72px rgba(90, 105, 210, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 260ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scanner-touch-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+      box-shadow: 0 0 0 0 rgba(255, 159, 210, 0.0);
+      will-change: transform, box-shadow;
+    }
+
+    .scanner-ring {
+      position: absolute;
+      inset: 18px;
+      border-radius: 999px;
+      border: 4px solid transparent;
+      background:
+        conic-gradient(from 140deg, var(--accent-blue-soft), var(--accent-pink-soft), var(--accent-mint), var(--accent-lilac), var(--accent-blue-soft));
+      mask:
+        radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 4px));
+      -webkit-mask:
+        radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 4px));
+      opacity: 0.95;
+      transition: opacity 220ms ease;
+      animation: scannerRingSpin 12s linear infinite;
+    }
+
+    .scanner-fingerprint {
+      position: relative;
+      width: 56%;
+      height: 56%;
+      border-radius: 999px;
+      border: 2px solid rgba(145, 165, 225, 0.98);
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 0, rgba(255, 255, 255, 0.9), rgba(229, 236, 255, 0.9));
+    }
+
+    .scanner-fingerprint-line {
+      position: absolute;
+      border-radius: 999px;
+      border: 1.7px solid rgba(145, 165, 225, 0.98);
+    }
+
+    .scanner-fingerprint-line.l1 { inset: 9%; }
+    .scanner-fingerprint-line.l2 { inset: 19%; }
+    .scanner-fingerprint-line.l3 { inset: 29%; }
+    .scanner-fingerprint-line.l4 { inset: 39%; }
+    .scanner-fingerprint-line.l5 { inset: 49%; }
+
+    .scanner-touch-area.scanning .scanner-touch-inner {
+      animation: scannerPressPulse 1.1s ease-in-out infinite;
+    }
+
+    .scanner-touch-area.scanning .scanner-fingerprint-line {
+      animation: fpPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    .scan-status {
+      font-size: 15px;
+      color: var(--text-soft);
+    }
+
+    .scan-progress-text {
+      font-size: 15px;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .center-stripe-circle {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 20% 0, #ffffff, #fbe8ff);
+      box-shadow:
+        0 24px 60px rgba(130, 150, 230, 0.98),
+        0 0 0 0 rgba(255, 159, 210, 0.0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 520ms cubic-bezier(0.22,0.61,0.36,1), opacity 360ms ease-out;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      left: 50%;
+      top: 50%;
+      z-index: 4;
+    }
+
+    .center-stripe-circle-inner {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 65%;
+    }
+
+    .center-stripe-line {
+      width: 5px;
+      height: 82%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-blue), var(--accent-pink));
+      box-shadow: 0 0 14px rgba(255, 159, 210, 0.95);
+    }
+
+    .center-stripe-circle.pulsing {
+      animation: resultPulse 1.4s ease-in-out infinite;
+    }
+
+    .result-block {
+      margin-top: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      background: linear-gradient(120deg, var(--accent-pink), var(--accent-blue), var(--accent-gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 16px rgba(140, 120, 220, 0.8);
+    }
+
+    .result-sub {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ff3d9b;
+      text-shadow: 0 4px 16px rgba(200, 120, 210, 0.8);
+    }
+
+    .result-pulse {
+      display: inline-block;
+      animation: resultTextPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes heroFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+
+    @keyframes heroSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes heroHeartBeat {
+      0% {
+        transform: scale(1);
+        box-shadow:
+          0 16px 36px rgba(150, 100, 220, 0.85),
+          0 0 0 0 rgba(255, 124, 188, 0.6);
+      }
+      40% {
+        transform: scale(1.12);
+        box-shadow:
+          0 20px 46px rgba(150, 100, 220, 1),
+          0 0 0 22px rgba(255, 124, 188, 0.0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow:
+          0 16px 36px rgba(150, 100, 220, 0.85),
+          0 0 0 0 rgba(255, 124, 188, 0.0);
+      }
+    }
+
+    @keyframes buttonGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes lineShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes orbTwinkle {
+      0%   { box-shadow: 0 0 12px rgba(255, 159, 210, 0.7); }
+      50%  { box-shadow: 0 0 22px rgba(255, 255, 255, 0.95); }
+      100% { box-shadow: 0 0 12px rgba(255, 159, 210, 0.7); }
+    }
+
+    @keyframes scannerRingSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes scannerPressPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 159, 210, 0.0);
+      }
+      40% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 24px rgba(255, 159, 210, 0.26);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 159, 210, 0.0);
+      }
+    }
+
+    @keyframes fpPulse {
+      0%   { border-color: rgba(145, 165, 225, 0.98); }
+      100% { border-color: rgba(255, 142, 199, 0.98); }
+    }
+
+    @keyframes resultPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow:
+          0 24px 60px rgba(130, 150, 230, 0.98),
+          0 0 0 0 rgba(255, 159, 210, 0.0);
+      }
+      40% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow:
+          0 30px 72px rgba(201, 134, 190, 1),
+          0 0 0 20px rgba(255, 159, 210, 0.22);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow:
+          0 24px 60px rgba(130, 150, 230, 0.98),
+          0 0 0 0 rgba(255, 159, 210, 0.0);
+      }
+    }
+
+    @keyframes resultTextPulse {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="bg-orb o1"></div>
+    <div class="bg-orb o2"></div>
+    <div class="bg-orb o3"></div>
+
+    <canvas class="canvas-layer" id="confettiCanvas"></canvas>
+
+    <div class="center-stripe-circle" id="centerStripeCircle">
+      <div class="center-stripe-circle-inner">
+        <div class="center-stripe-line"></div>
+        <div class="center-stripe-line"></div>
+      </div>
+    </div>
+
+    <!-- Intro -->
+    <section class="screen active" id="screenIntro">
+      <div class="intro-main">
+        <div class="header">
+          <div class="title"><span>Pregnancy Scan</span></div>
+        </div>
+
+        <div class="hero">
+          <div class="hero-ring r1"></div>
+          <div class="hero-ring r2"></div>
+          <div class="hero-ring r3"></div>
+          <div class="hero-icon">♥</div>
+          <div class="hero-line">
+            <span class="hero-dot"></span>
+            <span class="hero-dot center"></span>
+            <span class="hero-dot"></span>
+          </div>
+        </div>
+        <div class="hero-text">
+          Place your finger to start a pregnancy scan.
+        </div>
+        <button class="btn-primary" id="btnStart">Start Scan</button>
+      </div>
+    </section>
+
+    <!-- Scanner -->
+    <section class="screen hidden" id="screenScan">
+      <div class="header">
+        <div class="title"><span>Pregnancy Scan</span></div>
+        <div class="subtitle" id="scanHeaderSub">Place finger on scanner and hold</div>
+      </div>
+
+      <div class="scan-main">
+        <div class="progress-bar-block">
+          <div class="progress-line-shell">
+            <div class="progress-node" id="leftNode">
+              <div class="node-stripes">
+                <div class="node-line-vert"></div>
+              </div>
+            </div>
+            <div class="progress-line" id="progressLine">
+              <div class="runner-orb" id="runnerOrb"></div>
+            </div>
+            <div class="progress-node" id="rightNode">
+              <div class="node-stripes">
+                <div class="node-line-vert"></div>
+                <div class="node-line-vert"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scanner-wrapper">
+          <div class="scanner-touch-area" id="scannerTouch" role="button">
+            <div class="scanner-touch-inner" id="scannerTouchInner">
+              <div class="scanner-ring" id="scannerRing"></div>
+              <div class="scanner-fingerprint">
+                <div class="scanner-fingerprint-line l1"></div>
+                <div class="scanner-fingerprint-line l2"></div>
+                <div class="scanner-fingerprint-line l3"></div>
+                <div class="scanner-fingerprint-line l4"></div>
+                <div class="scanner-fingerprint-line l5"></div>
+              </div>
+            </div>
+          </div>
+          <div class="scan-status" id="scanStatus">Press and hold to scan</div>
+          <div class="scan-progress-text" id="scanProgressText">Scanning… 0%</div>
+        </div>
+
+        <div class="result-block" id="resultBlock">
+          <div class="result-title result-pulse">Congratulations!</div>
+          <div class="result-sub result-pulse">You Are Pregnant!</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const screenIntro = document.getElementById('screenIntro');
+    const screenScan = document.getElementById('screenScan');
+    const btnStart = document.getElementById('btnStart');
+
+    const scannerTouch = document.getElementById('scannerTouch');
+    const scanHeaderSub = document.getElementById('scanHeaderSub');
+    const scanStatus = document.getElementById('scanStatus');
+    const scanProgressText = document.getElementById('scanProgressText');
+    const runnerOrb = document.getElementById('runnerOrb');
+    const progressLine = document.getElementById('progressLine');
+    const leftNode = document.getElementById('leftNode');
+    const rightNode = document.getElementById('rightNode');
+    const resultBlock = document.getElementById('resultBlock');
+    const scannerRing = document.getElementById('scannerRing');
+    const centerStripeCircle = document.getElementById('centerStripeCircle');
+
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+
+    let scanning = false;
+    let completed = false;
+    let scanStartTime = null;
+    let lastTime = null;
+    let progress = 0;
+    let orbPos = 0;
+    let orbDir = 1;
+    let animId = null;
+    let confettiId = null;
+    let confettiPieces = [];
+    const SCAN_DURATION = 4000;
+
+    function resizeCanvas() {
+      const rect = confettiCanvas.getBoundingClientRect();
+      confettiCanvas.width = rect.width * window.devicePixelRatio;
+      confettiCanvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    btnStart.addEventListener('click', () => {
+      screenIntro.classList.remove('active');
+      screenIntro.classList.add('hidden');
+      screenScan.classList.remove('hidden');
+      screenScan.classList.add('active');
+    });
+
+    function getOrbRange() {
+      const lineRect = progressLine.getBoundingClientRect();
+      const leftRect = leftNode.getBoundingClientRect();
+      const rightRect = rightNode.getBoundingClientRect();
+      const minX = leftRect.right - lineRect.left;
+      const maxX = rightRect.left - lineRect.left;
+      return { minX, maxX, width: maxX - minX };
+    }
+
+    function positionOrb() {
+      const range = getOrbRange();
+      const x = range.minX + range.width * orbPos;
+      runnerOrb.style.transform = `translateX(${x - 8}px)`;
+    }
+
+    function updateAnimation(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const delta = timestamp - lastTime;
+      lastTime = timestamp;
+
+      if (scanning && !completed) {
+        if (!scanStartTime) scanStartTime = timestamp;
+        const elapsed = timestamp - scanStartTime;
+        const ratio = Math.min(elapsed / SCAN_DURATION, 1);
+        progress = Math.round(ratio * 100);
+        scanProgressText.textContent = 'Scanning… ' + progress + '%';
+
+        if (ratio >= 1) {
+          completeScan();
+        }
+
+        const speed = 0.0008;
+        orbPos += orbDir * speed * delta;
+        if (orbPos <= 0) {
+          orbPos = 0;
+          orbDir = 1;
+        } else if (orbPos >= 1) {
+          orbPos = 1;
+          orbDir = -1;
+        }
+        positionOrb();
+      }
+
+      animId = requestAnimationFrame(updateAnimation);
+    }
+
+    function startScan() {
+      if (scanning || completed) return;
+      scanning = true;
+      scanStartTime = null;
+      lastTime = null;
+      progress = 0;
+      orbPos = 0;
+      orbDir = 1;
+      runnerOrb.classList.add('active');
+      progressLine.classList.add('scanning');
+      scannerTouch.classList.add('scanning');
+      scanHeaderSub.textContent = 'Scanning in progress';
+      scanStatus.textContent = 'Hold steady…';
+      scanProgressText.textContent = 'Scanning… 0%';
+      resultBlock.style.display = 'none';
+      centerStripeCircle.classList.remove('pulsing');
+      centerStripeCircle.style.opacity = 0;
+      centerStripeCircle.style.transform = 'translate(-50%, -50%) scale(0.6)';
+      scannerRing.style.opacity = 0.95;
+      scannerTouch.style.opacity = 1;
+      positionOrb();
+    }
+
+    function cancelScan() {
+      if (!scanning || completed) return;
+      scanning = false;
+      progress = 0;
+      scanStartTime = null;
+      runnerOrb.classList.remove('active');
+      progressLine.classList.remove('scanning');
+      scannerTouch.classList.remove('scanning');
+      scanHeaderSub.textContent = 'Place finger on scanner and hold';
+      scanStatus.textContent = 'Press and hold to scan';
+      scanProgressText.textContent = 'Scanning… 0%';
+    }
+
+    function completeScan() {
+      if (completed) return;
+      completed = true;
+      scanning = false;
+      progress = 100;
+      scanProgressText.textContent = 'Scanning… 100%';
+      scanStatus.textContent = 'Scan complete';
+      scanHeaderSub.textContent = 'Scan complete';
+
+      progressLine.classList.remove('scanning');
+
+      const range = getOrbRange();
+      orbPos = 1;
+      positionOrb();
+
+      setTimeout(() => {
+        runnerOrb.classList.remove('active');
+
+        const scannerRect = scannerTouch.getBoundingClientRect();
+        const appRect = document.querySelector('.app-shell').getBoundingClientRect();
+
+        const scannerCenterX = scannerRect.left + scannerRect.width / 2 - appRect.left;
+        const scannerCenterY = scannerRect.top + scannerRect.height / 2 - appRect.top;
+
+        centerStripeCircle.style.left = scannerCenterX + 'px';
+        centerStripeCircle.style.top = scannerCenterY + 'px';
+        centerStripeCircle.style.opacity = 1;
+        centerStripeCircle.style.transform = 'translate(-50%, -50%) scale(0.6)';
+
+        scannerTouch.classList.remove('scanning');
+        scannerRing.style.opacity = 0;
+
+        scannerTouch.style.transition = 'opacity 360ms ease';
+        scannerTouch.style.opacity = 0;
+
+        requestAnimationFrame(() => {
+          centerStripeCircle.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+
+        setTimeout(() => {
+          centerStripeCircle.classList.add('pulsing');
+          resultBlock.style.display = 'block';
+          launchConfetti();
+        }, 500);
+      }, 300);
+    }
+
+    function resetScan() {
+      scanning = false;
+      completed = false;
+      progress = 0;
+      scanStartTime = null;
+      lastTime = null;
+      orbPos = 0;
+      orbDir = 1;
+      runnerOrb.classList.remove('active');
+      progressLine.classList.remove('scanning');
+      scannerTouch.classList.remove('scanning');
+      scanHeaderSub.textContent = 'Place finger on scanner and hold';
+      scanStatus.textContent = 'Press and hold to scan';
+      scanProgressText.textContent = 'Scanning… 0%';
+      resultBlock.style.display = 'none';
+      scannerRing.style.opacity = 0.95;
+      centerStripeCircle.classList.remove('pulsing');
+      centerStripeCircle.style.opacity = 0;
+      centerStripeCircle.style.transform = 'translate(-50%, -50%) scale(0.6)';
+      scannerTouch.style.opacity = 1;
+      positionOrb();
+    }
+
+    function launchConfetti() {
+      confettiPieces = [];
+      const colors = [
+        '#ff9fd2',
+        '#ff7cbc',
+        '#86b8ff',
+        '#4a9dff',
+        '#3fe0c5',
+        '#ffc46b',
+        '#ffffff'
+      ];
+      const count = 260;
+      const rect = confettiCanvas.getBoundingClientRect();
+
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * rect.width,
+          y: -Math.random() * rect.height,
+          size: 4 + Math.random() * 8,
+          speedY: 1.8 + Math.random() * 2.8,
+          speedX: (Math.random() - 0.5) * 1.4,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      let startTime = null;
+      const duration = 3600;
+
+      function drawConfetti(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        confettiPieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.y * 0.032) * 1.6;
+          p.rotation += p.rotationSpeed;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, 1 - elapsed / duration);
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, (p.size * 2) / 3);
+          ctx.restore();
+        });
+
+        if (elapsed < duration) {
+          confettiId = requestAnimationFrame(drawConfetti);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      cancelAnimationFrame(confettiId);
+      confettiId = requestAnimationFrame(drawConfetti);
+    }
+
+    function onPointerDown(e) {
+      e.preventDefault();
+      if (completed) {
+        resetScan();
+      }
+      startScan();
+    }
+
+    function onPointerUp(e) {
+      e.preventDefault();
+      if (!completed) {
+        cancelScan();
+      }
+    }
+
+    scannerTouch.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    animId = requestAnimationFrame(updateAnimation);
+
+    window.startScan = startScan;
+    window.cancelScan = cancelScan;
+    window.completeScan = completeScan;
+    window.resetScan = resetScan;
+    window.launchConfetti = launchConfetti;
+  </script>
+</body>
+</html>
